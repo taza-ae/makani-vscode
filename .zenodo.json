@@ -1,6 +1,6 @@
 {
   "title": "makani-vscode: Dubai Makani numbers and UAE identifier checks in VS Code",
-  "description": "<p>VS Code extension that shows the coordinates of a Dubai Makani number on hover, offline, and checks UAE IBAN, Emirates ID and TRN numbers. Credit: Source: <a href=\"https://taza.ae/\">Taza</a>, makani-vscode.</p><p><a href=\"https://taza.ae/\">Taza</a> is a Dubai company that makes a free map of Dubai homes and publishes open data and tools about the city.</p>",
+  "description": "<p>VS Code extension that shows the coordinates of a Dubai Makani number on hover, offline, and checks UAE IBAN, Emirates ID and TRN numbers. Credit: Source: <a href=\"https://taza.ae/\">Taza</a>, makani-vscode.</p><p><a href=\"https://taza.ae/\">Taza</a>: the best map of Dubai property, open and free, with AI chat. Open data and tools from the people who know Dubai homes best.</p>",
   "upload_type": "software",
   "creators": [
     {
