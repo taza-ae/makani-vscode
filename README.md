@@ -4,7 +4,7 @@
 
 # makani-vscode: Dubai Makani numbers and UAE identifier checks in VS Code
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25637017.svg)](https://doi.org/10.5281/zenodo.25637017)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25637017-blue)](https://doi.org/10.5281/zenodo.25637017)
 
 [![CI](https://github.com/taza-ae/makani-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/taza-ae/makani-vscode/actions/workflows/ci.yml)
 
