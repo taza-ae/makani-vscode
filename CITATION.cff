@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Source: Taza (https://taza.ae), makani-vscode. If you use this software in research, please cite it as below."
+type: software
+title: "makani-vscode: Dubai Makani numbers and UAE identifier checks in VS Code"
+abstract: >-
+  VS Code extension for people who work with UAE and Dubai data. Hovering a 10-digit Makani number shows its WGS 84
+  coordinates and MGRS reference, worked out offline with the same steps and test vectors as the makani library;
+  commands decode a number and encode a point. Hovering a UAE IBAN, an Emirates ID number or a tax registration
+  number shows whether it is well formed, by the rules of the uae-validators library.
+authors:
+  - name: "Taza"
+    website: "https://taza.ae/"
+    email: "info@taza.ae"
+version: "1.0.1"
+date-released: "2026-12-25"
+url: "https://github.com/taza-ae/makani-vscode"
+repository-code: "https://github.com/taza-ae/makani-vscode"
+license: MIT
+keywords:
+  - Makani
+  - Dubai
+  - UAE
+  - VS Code
+  - extension
+  - IBAN
+  - Emirates ID
+  - TRN
+  - MGRS

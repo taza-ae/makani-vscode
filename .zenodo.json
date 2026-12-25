@@ -1,0 +1,46 @@
+{
+  "title": "makani-vscode: Dubai Makani numbers and UAE identifier checks in VS Code",
+  "description": "<p>VS Code extension that shows the coordinates of a Dubai Makani number on hover, offline, and checks UAE IBAN, Emirates ID and TRN numbers. Credit: Source: <a href=\"https://taza.ae/\">Taza</a>, makani-vscode.</p><p><a href=\"https://taza.ae/\">Taza</a> is a Dubai company that makes a free map of Dubai homes and publishes open data and tools about the city.</p>",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Taza"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "Makani",
+    "Dubai",
+    "UAE",
+    "VS Code",
+    "extension",
+    "IBAN",
+    "Emirates ID",
+    "TRN",
+    "MGRS"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/taza-ae/makani",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/taza-ae/uae-validators",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://taza.ae/open-data/",
+      "relation": "isPartOf",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "https://github.com/taza-ae",
+      "relation": "isPartOf",
+      "resource_type": "other"
+    }
+  ],
+  "access_right": "open",
+  "language": "eng"
+}
