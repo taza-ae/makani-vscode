@@ -1,6 +1,7 @@
-// Offline Dubai Makani <-> WGS 84 (UTM Zone 40R / MGRS) converter and UAE identifier validators.
-// Matches https://github.com/taza-ae/makani (Krueger series to n^3, Dubai & Hatta polygons).
-// Source: Taza (https://taza.ae/open-data/). MIT License.
+// Dubai Makani number <-> WGS 84 coordinates through MGRS grid zone 40R, and UAE identifier checks.
+// The Makani part follows https://github.com/taza-ae/makani step for step and runs its test vectors;
+// the identifier checks follow https://github.com/taza-ae/uae-validators.
+// Source: Taza (https://taza.ae), makani-vscode. MIT licence.
 "use strict";
 
 const A_AXIS = 6378137.0;
@@ -229,59 +230,90 @@ function fromMgrs(text) {
   throw new MakaniError(`square ${m[1]}${m[2]} is not in latitude band R`);
 }
 
-/** Validate UAE IBAN (23 chars: AE + 2 check digits + 3-digit bank code + 16-digit account, ISO 13616 Mod-97). */
+// UAE identifier checks. The rules follow https://github.com/taza-ae/uae-validators, where each
+// one is listed with its source. A check says a number is well formed, not that it was issued.
+
+function squeeze(raw) {
+  return westernDigits(String(raw === null || raw === undefined ? "" : raw))
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u061c]/g, "")
+    .replace(/[\s\-\u2010-\u2015\u2212./]/g, "");
+}
+
+/** Luhn check (ISO/IEC 7812-1, annex B) over a string of digits. */
+function luhnValid(digits) {
+  let sum = 0;
+  let double = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let d = digits.charCodeAt(i) - 48;
+    if (double) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    double = !double;
+  }
+  return sum % 10 === 0;
+}
+
+/**
+ * UAE IBAN: AE, two check digits, a 3-digit bank code and a 16-digit account (23 characters).
+ * The check is ISO 7064 MOD 97-10. Its formula only gives check digits 02 to 98, so 00, 01 and 99
+ * are refused although the remainder fits. No official list of bank codes is published, so the
+ * code is returned and never judged.
+ */
 function validateUaeIban(raw) {
-  const s = westernDigits(String(raw)).replace(/[\s-]+/g, "").toUpperCase();
+  const s = squeeze(raw).toUpperCase().replace(/^IBAN:?/, "");
   if (!/^AE\d{21}$/.test(s)) {
-    return { valid: false, normalized: null, bankCode: null, reason: "Expected AE followed by 21 digits" };
+    return { valid: false, normalized: null, bankCode: null, reason: "expected AE followed by 21 digits" };
   }
   const rearranged = s.slice(4) + "1014" + s.slice(2, 4);
   let rem = 0;
   for (const ch of rearranged) {
     rem = (rem * 10 + Number(ch)) % 97;
   }
-  const valid = rem === 1;
+  const valid = rem === 1 && !["00", "01", "99"].includes(s.slice(2, 4));
   return {
     valid,
-    normalized: s.replace(/(.{4})/g, "$1 ").trim(),
-    bankCode: s.slice(4, 7),
-    reason: valid ? null : "ISO 13616 Mod-97 checksum failed",
+    normalized: valid ? s.replace(/(.{4})(?=.)/g, "$1 ") : null,
+    bankCode: valid ? s.slice(4, 7) : null,
+    reason: valid ? null : "the check digits do not fit (ISO 7064 MOD 97-10)",
   };
 }
 
-/** Validate UAE Emirates ID (15 digits: 784-YYYY-NNNNNNN-C with Luhn check digit). */
+/**
+ * Emirates ID number: 15 digits starting 784, printed 784-XXXX-XXXXXXX-X.
+ * The four digits after 784 often match the year of birth, but the issuing authority says they
+ * need not. The last digit fits the Luhn formula on most cards; the authority has not published
+ * its method and real cards have been reported to fail it. So a Luhn mismatch is reported in
+ * `luhn` and does not make the number invalid.
+ */
 function validateEmiratesId(raw) {
-  const d = westernDigits(String(raw)).replace(/[\s-]+/g, "");
-  if (!/^784(19\d{2}|20\d{2})\d{8}$/.test(d)) {
-    return { valid: false, normalized: null, birthYear: null, reason: "Expected 784-YYYY-NNNNNNN-C format" };
-  }
-  let sum = 0;
-  for (let i = 0; i < 15; i++) {
-    let n = Number(d[14 - i]);
-    if (i % 2 === 1) {
-      n *= 2;
-      if (n > 9) n -= 9;
-    }
-    sum += n;
-  }
-  const valid = sum % 10 === 0;
+  const d = squeeze(raw);
+  const bad = (reason) => ({ valid: false, normalized: null, yearBlock: null, luhn: null, reason });
+  if (!/^\d{15}$/.test(d)) return bad("expected 15 digits, printed 784-XXXX-XXXXXXX-X");
+  if (/^(\d)\1{14}$/.test(d)) return bad("a filler number, not a card");
+  if (!d.startsWith("784")) return bad("an Emirates ID starts with 784");
   return {
-    valid,
+    valid: true,
     normalized: `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7, 14)}-${d.slice(14)}`,
-    birthYear: Number(d.slice(3, 7)),
-    reason: valid ? null : "Luhn check digit mismatch",
+    yearBlock: d.slice(3, 7),
+    luhn: luhnValid(d),
+    reason: null,
   };
 }
 
-/** Validate UAE Federal Tax Authority (FTA) Tax Registration Number (15 digits starting with 100). */
+/**
+ * Tax Registration Number of the Federal Tax Authority: 15 digits, the first is 1.
+ * The first ten digits are the TIN, whose tenth digit is a Luhn check digit; a VAT registration
+ * ends with 03. Both are reported (`luhn`, `vat`) and neither rejects the number here.
+ */
 function validateUaeTrn(raw) {
-  const d = westernDigits(String(raw)).replace(/[\s-]+/g, "");
-  const valid = /^100\d{12}$/.test(d);
-  return {
-    valid,
-    normalized: valid ? d : null,
-    reason: valid ? null : "Expected 15 digits starting with 100",
-  };
+  const d = squeeze(raw).replace(/^(?:TRN|TIN)(?:NO|NUMBER)?[:#]?/i, "");
+  const bad = (reason) => ({ valid: false, normalized: null, tin: null, vat: null, luhn: null, reason });
+  if (!/^\d{15}$/.test(d)) return bad("expected 15 digits");
+  if (!d.startsWith("1")) return bad("a TRN starts with 1");
+  const tin = d.slice(0, 10);
+  return { valid: true, normalized: d, tin, vat: d.endsWith("03"), luhn: luhnValid(tin), reason: null };
 }
 
 module.exports = {
@@ -302,4 +334,5 @@ module.exports = {
   validateUaeIban,
   validateEmiratesId,
   validateUaeTrn,
+  luhnValid,
 };

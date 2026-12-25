@@ -1,8 +1,8 @@
 {
   "name": "uae-makani-validators",
   "displayName": "Dubai Makani & UAE Validators",
-  "description": "Offline hover decoder and command palette tools for Dubai 10-digit Makani numbers (UTM 40R / MGRS with Hatta disambiguation) plus UAE IBAN, Emirates ID, and FTA TRN validators.",
-  "version": "1.0.0",
+  "description": "Hover a Dubai Makani number to see its coordinates, offline. Commands to decode and encode, and checks for UAE IBAN, Emirates ID and TRN numbers.",
+  "version": "1.0.1",
   "publisher": "taza-ae",
   "author": {
     "name": "Taza",
@@ -11,7 +11,7 @@
   },
   "license": "MIT",
   "icon": "icon.png",
-  "homepage": "https://taza.ae/open-data/",
+  "homepage": "https://taza.ae/",
   "repository": {
     "type": "git",
     "url": "https://github.com/taza-ae/makani-vscode"

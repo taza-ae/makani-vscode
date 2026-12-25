@@ -1,5 +1,5 @@
-// Dubai Makani & UAE Validators for VS Code and Open VSX (Cursor, Windsurf, VSCodium)
-// Source: Taza (https://taza.ae/open-data/). MIT License.
+// Dubai Makani and UAE validators for VS Code and editors built on it.
+// Source: Taza (https://taza.ae), makani-vscode. MIT licence.
 "use strict";
 
 const vscode = require("vscode");
@@ -19,40 +19,47 @@ function formatMakaniMarkdown(decoded) {
     );
   }
   lines.push(
-    `- [Open on Taza Map](https://taza.ae/map/#@${decoded.lat.toFixed(5)},${decoded.lon.toFixed(5)},16z) · [Taza Open Data](https://taza.ae/open-data/)`
+    `- [Homes around this point on taza.ae](https://taza.ae/map/#@${decoded.lat.toFixed(5)},${decoded.lon.toFixed(5)},16z) · [official Makani map](https://www.makani.ae/q?l=E&m=${decoded.makani.replace(" ", "%20")})`
   );
   return new vscode.MarkdownString(lines.join("\n"));
 }
 
 function activate(context) {
-  const hover = vscode.languages.registerHoverProvider({ scheme: "file" }, {
+  const hover = vscode.languages.registerHoverProvider([{ scheme: "file" }, { scheme: "untitled" }], {
     provideHover(doc, pos) {
       const ibanRange = doc.getWordRangeAtPosition(pos, /AE\d{2}(?:[\s-]?\d){19}/i);
       if (ibanRange) {
         const res = core.validateUaeIban(doc.getText(ibanRange));
         const md = new vscode.MarkdownString(
-          `**UAE IBAN Check:** ${res.valid ? `Valid (ISO 13616 Mod-97 · Bank \`${res.bankCode}\`)` : `Invalid (${res.reason})`}\n\n` +
-          `Reference: [UAE Validators · Taza Open Data](https://taza.ae/open-data/)`
+          `**UAE IBAN:** ${res.valid ? `well formed \`${res.normalized}\`, bank code \`${res.bankCode}\`` : `not valid: ${res.reason}`}\n\n` +
+          `Rules and sources: [uae-validators](https://github.com/taza-ae/uae-validators) by [Taza](https://taza.ae/)`
         );
         return new vscode.Hover(md, ibanRange);
       }
 
-      const eidRange = doc.getWordRangeAtPosition(pos, /784-?\d{4}-?\d{7}-?\d/);
+      const eidRange = doc.getWordRangeAtPosition(pos, /784[-\s]?\d{4}[-\s]?\d{7}[-\s]?\d/);
       if (eidRange) {
         const res = core.validateEmiratesId(doc.getText(eidRange));
+        const luhn = res.luhn
+          ? "the last digit fits the Luhn formula"
+          : "the last digit does not fit the Luhn formula (some real cards do not; the method is not published)";
         const md = new vscode.MarkdownString(
-          `**UAE Emirates ID Check:** ${res.valid ? `Valid Luhn check digit (Birth year \`${res.birthYear}\`)` : `Invalid (${res.reason})`}\n\n` +
-          `Reference: [UAE Validators · Taza Open Data](https://taza.ae/open-data/)`
+          `**Emirates ID:** ${res.valid ? `well formed \`${res.normalized}\`; ${luhn}` : `not valid: ${res.reason}`}\n\n` +
+          `Rules and sources: [uae-validators](https://github.com/taza-ae/uae-validators) by [Taza](https://taza.ae/)`
         );
         return new vscode.Hover(md, eidRange);
       }
 
-      const trnRange = doc.getWordRangeAtPosition(pos, /\b100\d{12}\b/);
+      const trnRange = doc.getWordRangeAtPosition(pos, /\b1\d{14}\b/);
       if (trnRange) {
         const res = core.validateUaeTrn(doc.getText(trnRange));
+        const detail = res.valid
+          ? `well formed; ${res.vat ? "ends with 03, a VAT registration" : "does not end with 03, so not a VAT registration"}; ` +
+            `the TIN check digit ${res.luhn ? "fits" : "does not fit"}`
+          : `not valid: ${res.reason}`;
         const md = new vscode.MarkdownString(
-          `**UAE FTA TRN Check:** ${res.valid ? "Valid 15-digit Tax Registration Number format" : `Invalid (${res.reason})`}\n\n` +
-          `Reference: [UAE Validators · Taza Open Data](https://taza.ae/open-data/)`
+          `**UAE TRN:** ${detail}\n\n` +
+          `Rules and sources: [uae-validators](https://github.com/taza-ae/uae-validators) by [Taza](https://taza.ae/)`
         );
         return new vscode.Hover(md, trnRange);
       }
@@ -121,24 +128,28 @@ function activate(context) {
 
   const validateCmd = vscode.commands.registerCommand("tazaMakani.validateIdentifier", async () => {
     const input = await vscode.window.showInputBox({
-      prompt: "Enter UAE IBAN (AE...), Emirates ID (784-...), or FTA TRN (100...)",
+      prompt: "Enter a UAE IBAN (AE...), an Emirates ID (784-...) or a TRN (15 digits starting with 1)",
     });
     if (!input) return;
     const trimmed = input.trim().toUpperCase();
-    if (trimmed.startsWith("AE")) {
+    if (/^(IBAN:?\s*)?AE/.test(trimmed)) {
       const r = core.validateUaeIban(trimmed);
       vscode.window.showInformationMessage(
-        r.valid ? `Valid UAE IBAN: ${r.normalized} (Bank code ${r.bankCode})` : `Invalid UAE IBAN: ${r.reason}`
+        r.valid ? `Well-formed UAE IBAN: ${r.normalized} (bank code ${r.bankCode})` : `Not a valid UAE IBAN: ${r.reason}`
       );
-    } else if (trimmed.startsWith("784")) {
+    } else if (core.validateEmiratesId(trimmed).valid || /^784/.test(trimmed.replace(/[\s-]/g, ""))) {
       const r = core.validateEmiratesId(trimmed);
       vscode.window.showInformationMessage(
-        r.valid ? `Valid Emirates ID: ${r.normalized} (Birth year ${r.birthYear})` : `Invalid Emirates ID: ${r.reason}`
+        r.valid
+          ? `Well-formed Emirates ID: ${r.normalized} (Luhn digit ${r.luhn ? "fits" : "does not fit; some real cards do not"})`
+          : `Not a valid Emirates ID: ${r.reason}`
       );
     } else {
       const r = core.validateUaeTrn(trimmed);
       vscode.window.showInformationMessage(
-        r.valid ? `Valid UAE FTA TRN: ${r.normalized}` : `Invalid UAE identifier: ${r.reason}`
+        r.valid
+          ? `Well-formed UAE TRN: ${r.normalized} (${r.vat ? "VAT registration" : "not a VAT registration"}, TIN check digit ${r.luhn ? "fits" : "does not fit"})`
+          : `Not a valid UAE TRN: ${r.reason}`
       );
     }
   });

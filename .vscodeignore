@@ -3,3 +3,7 @@ test/**
 .gitignore
 *.vsix
 .git/**
+img/**
+.zenodo.json
+CITATION.cff
+llms.txt
