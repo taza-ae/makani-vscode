@@ -1,0 +1,48 @@
+{
+  "name": "uae-makani-validators",
+  "displayName": "Dubai Makani & UAE Validators",
+  "description": "Offline hover decoder and command palette tools for Dubai 10-digit Makani numbers (UTM 40R / MGRS with Hatta disambiguation) plus UAE IBAN, Emirates ID, and FTA TRN validators.",
+  "version": "1.0.0",
+  "publisher": "taza-ae",
+  "author": {
+    "name": "Taza",
+    "email": "info@taza.ae",
+    "url": "https://taza.ae/"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "homepage": "https://taza.ae/open-data/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/taza-ae/makani-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/taza-ae/makani-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "Data Science", "Linters"],
+  "keywords": ["dubai", "uae", "makani", "iban", "emirates-id", "trn", "gis", "mgrs", "validators"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test test/extension.test.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "tazaMakani.decodeInput",
+        "title": "Taza: Decode Dubai Makani Number"
+      },
+      {
+        "command": "tazaMakani.encodeCoords",
+        "title": "Taza: Encode WGS 84 Coordinates to Makani"
+      },
+      {
+        "command": "tazaMakani.validateIdentifier",
+        "title": "Taza: Validate UAE IBAN, Emirates ID, or TRN"
+      }
+    ]
+  }
+}
