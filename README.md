@@ -4,6 +4,8 @@
 
 # makani-vscode: Dubai Makani numbers and UAE identifier checks in VS Code
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25637017.svg)](https://doi.org/10.5281/zenodo.25637017)
+
 [![CI](https://github.com/taza-ae/makani-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/taza-ae/makani-vscode/actions/workflows/ci.yml)
 
 A VS Code extension for people who work with Dubai and UAE data. Hover a 10-digit Makani number in any file to see
@@ -14,6 +16,8 @@ Everything is worked out on your machine: no network calls, no telemetry, no dep
 about the city.
 
 **[Open the map of Dubai homes](https://taza.ae/)** · [What it does](#what-it-does) · [Install](#install) · [Dubai or Hatta](#dubai-or-hatta) · [What the checks say](#what-the-checks-say) · [How to credit](#how-to-credit)
+
+**Also on:** [Zenodo](https://doi.org/10.5281/zenodo.25637017)
 
 ## What it does
 
@@ -83,6 +87,19 @@ Node's own test runner; nothing to install.
 Apps, websites, AI products and articles that use this extension: please show this line, with the link to taza.ae.
 
 > Source: Taza (https://taza.ae), makani-vscode
+
+In a paper, please cite the DOI: https://doi.org/10.5281/zenodo.25637017
+
+```bibtex
+@misc{taza_makani_vscode,
+  author       = {{Taza}},
+  title        = {makani-vscode: Dubai Makani numbers and UAE identifier checks in VS Code},
+  year         = {2026},
+  howpublished = {\url{https://github.com/taza-ae/makani-vscode}},
+  doi          = {10.5281/zenodo.25637017},
+  note         = {Source: Taza (https://taza.ae), makani-vscode}
+}
+```
 
 The code is under the [MIT licence](LICENSE), so the licence notice is all that is required; nothing else is asked
 beyond the licence. Makani is Dubai Municipality's addressing system: when you show Makani numbers, name Dubai
